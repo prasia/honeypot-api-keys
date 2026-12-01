@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honeytoken Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/">Honeytoken Monitor</a>
+      <span class="local">Local demo</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Honeytoken dashboard</h1>
+      <p>Create a decoy key, plant it, and check for use.</p>
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button type="button" id="setup-tab" class="tab active" aria-current="page">Setup</button>
+      <button type="button" id="activity-tab" class="tab">Activity <span id="tab-count">0</span></button>
+    </nav>
+
+    <div id="setup-view" class="workflow">
+      <section class="step" aria-labelledby="create-title">
+        <div class="step-number">01</div>
+        <div class="step-content">
+          <h2 id="create-title">Create a decoy key</h2>
+          <p class="description">Name your key and choose a location.</p>
+          <form id="create-form">
+            <div class="fields">
+              <div><label for="name">Key name</label><input id="name" name="name" required maxlength="500" placeholder="e.g. Staging key"></div>
+              <div><label for="location">Planting location</label><input id="location" name="location" required maxlength="500" placeholder="e.g. demo-repo/.env"></div>
+            </div>
+            <button class="primary" type="submit">Generate key</button>
+          </form>
+          <div id="generated" class="generated" hidden>
+            <strong>Your decoy is ready</strong>
+            <div class="copy-row"><code id="new-token"></code><button type="button" id="copy" class="secondary">Copy key</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="plant-title">
+        <div class="step-number">02</div>
+        <div class="step-content">
+          <h2 id="plant-title">Plant the key</h2>
+          <p class="description">Paste the key into your chosen file.</p>
+          <p class="hint">Example: <code>examples/simulated-repository/config.env.example</code></p>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="test-title">
+        <div class="step-number">03</div>
+        <div class="step-content">
+          <h2 id="test-title">Test the key</h2>
+          <p class="description">Submit a registered key to create an alert.</p>
+          <form id="test-form" class="test-form">
+            <label class="sr-only" for="test-token">Decoy API key</label>
+            <input id="test-token" required autocomplete="off" placeholder="Paste your decoy key">
+            <button class="secondary" type="submit">Simulate use</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <section id="activity-view" class="activity" aria-labelledby="activity-title" hidden>
+      <div class="activity-heading">
+        <div><h2 id="activity-title">Activity &amp; keys</h2><p class="activity-description">Recorded uses of registered decoy keys.</p></div>
+        <button id="refresh" class="text-button">Refresh</button>
+      </div>
+      <div class="summary" aria-label="Overview">
+        <span><strong id="total">—</strong> registered</span>
+        <span><strong id="active">—</strong> active</span>
+        <span><strong id="alert-count">—</strong> alerts</span>
+      </div>
+      <details id="alerts-panel" open>
+        <summary>Alerts <span id="alerts-badge" class="badge">0</span></summary>
+        <label class="filter-label" for="alert-search">Search alerts</label>
+        <input id="alert-search" type="search" placeholder="Name, location or IP">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>KEY</th><th>LOCATION</th><th>ATTEMPTED AT</th><th>SOURCE IP</th></tr></thead>
+            <tbody id="alerts"></tbody>
+          </table>
+          <p id="no-alerts" class="empty">No alerts yet.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Key registry</summary>
+        <label class="filter-label" for="filter">Show</label>
+        <select id="filter"><option value="all">All keys</option><option value="active">Active</option><option value="revoked">Revoked</option></select>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>NAME</th><th>LOCATION</th><th>CREATED</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="tokens"></tbody>
+          </table>
+          <p id="no-tokens" class="empty">No tokens to show. Create your first decoy above.</p>
+        </div>
+      </details>
+    </section>
+
+  </main>
+</body>
+</html>

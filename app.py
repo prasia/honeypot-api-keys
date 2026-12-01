@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DB_PATH = Path('honeytokens.db')
+STATIC_DIR = Path(__file__).resolve().parent / 'static'
 
 
 def now():
@@ -92,7 +93,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == '/tokens':
+        if path in ('/', '/style.css', '/app.js'):
+            filename, content_type = {'/': ('index.html', 'text/html; charset=utf-8'), '/style.css': ('style.css', 'text/css; charset=utf-8'), '/app.js': ('app.js', 'text/javascript; charset=utf-8')}[path]
+            body = (STATIC_DIR / filename).read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', content_type)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif path == '/tokens':
             self.respond(200, list_tokens())
         elif path == '/alerts':
             self.respond(200, list_alerts())

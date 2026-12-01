@@ -8,7 +8,11 @@ Start the local server from this directory:
 python3 app.py
 ```
 
-Create a token (copy the returned token now; it cannot be retrieved later):
+Open **http://127.0.0.1:8000/** in your browser. Create a token in the dashboard and copy it immediately; the raw key is shown only once. For a demo, enter `examples/simulated-repository/config.env.example` as its location, then paste the key into that file. Use **Test detection** in the dashboard to simulate someone using it. The alert appears below, and you can revoke the token from the registry.
+
+The planting location is a record you enter; the app does not automatically write or scan files. Refresh the dashboard to see attempts made outside the page.
+
+You can also create a token directly through the API (copy the returned token now; it cannot be retrieved later):
 
 ```sh
 curl -X POST http://127.0.0.1:8000/tokens -H 'Content-Type: application/json' -d '{"name":"demo repository","location":"demo/.env"}'
